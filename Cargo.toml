@@ -1,0 +1,61 @@
+[package]
+name = "airsentinel"
+version = "0.1.0"
+edition = "2021"
+description = "A low-cost, distributed, portable air pollution mapping device built with bare-metal no_std Rust."
+license = "MIT"
+repository = "https://github.com/Manu-47/airsentinel-system"
+keywords = ["embedded", "rust", "air-quality", "esp32", "iot"]
+
+[[bin]]
+name = "airsentinel"
+path = "./src/bin/main.rs"
+
+[dependencies]
+# ── Core HAL ─────────────────────────────────────────────────────────────────
+# EXACT versions from esp-hal 1.0.0 working examples (no-wifi template)
+esp-hal = { version = "1.0.0", features = ["esp32c6", "log-04", "unstable"] }
+
+# ── Panic + serial ────────────────────────────────────────────────────────────
+esp-backtrace = { version = "0.15.0", features = [
+    "esp32c6",
+    "panic-handler",
+    "println",
+] }
+esp-println = { version = "0.13.0", features = ["esp32c6", "log"] }
+log = "0.4"
+
+# ── Heap ──────────────────────────────────────────────────────────────────────
+esp-alloc = "0.9.0"
+
+# ── Bootloader descriptor ─────────────────────────────────────────────────────
+esp-bootloader-esp-idf = { version = "0.4.0", default-features = false, features = [
+    "esp32c6",
+] }
+
+# ── Display ───────────────────────────────────────────────────────────────────
+mipidsi = "0.9.0"
+embedded-graphics = "0.8.1"
+embedded-hal = "1.0.0"
+embedded-hal-bus = "0.2.0"
+
+# ── Utilities ─────────────────────────────────────────────────────────────────
+heapless = "0.8"
+nb = "1.1"
+
+[profile.dev]
+opt-level = "s"
+lto = "off"
+debug = true
+
+[profile.release]
+opt-level = "s"
+lto = "off"
+debug = true
+codegen-units = 1
+
+[profile.dev.package.esp-hal]
+opt-level = 3
+
+[profile.release.package.esp-hal]
+opt-level = 3

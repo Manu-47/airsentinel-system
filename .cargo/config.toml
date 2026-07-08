@@ -1,0 +1,16 @@
+[target.riscv32imac-unknown-none-elf]
+runner = "espflash flash --monitor --chip esp32c6"
+
+[env]
+ESP_LOG = "info"
+WIFI_SSID = "YOUR_WIFI_SSID"
+WIFI_PASSWORD = "YOUR_WIFI_PASSWORD"
+COLLECTOR_IP = "YOUR_COLLECTOR_IP"
+COLLECTOR_PORT = "5000"
+
+[build]
+rustflags = ["-C", "link-arg=-Tlinkall.x", "-C", "force-frame-pointers"]
+target = "riscv32imac-unknown-none-elf"
+
+[unstable]
+build-std = ["core"]
