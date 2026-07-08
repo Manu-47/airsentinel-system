@@ -1,54 +1,61 @@
 # AirSentinel
 
-A low-cost, distributed, and portable air pollution mapping device built for a hardware hackathon and designed to make local air quality data easier to understand, collect, and visualize.
+**AirSentinel** is a low-cost, distributed, portable air pollution mapping device built around embedded Rust. It was created for a hardware hackathon and won 1st place for its practical no_std bare-metal design, efficient sensor processing, and easy-to-use receiver dashboard.
 
-AirSentinel was awarded 1st place in the hardware hackathon and showcases a practical embedded system approach to environmental monitoring using an ESP32-C6 microcontroller, a MQ135 gas sensor, a TFT display, and a lightweight receiver dashboard.
+## What makes AirSentinel special
 
-## Why this project exists
+- **Embedded Rust first**: The firmware is written in bare-metal `no_std` Rust for the ESP32-C6.
+- **Distributed mapping**: Multiple portable nodes can collect pollution readings from different locations.
+- **Realtime local feedback**: Each node displays live measurements on a TFT screen.
+- **Clean telemetry**: Serial output is collected by a Python receiver and stored as CSV.
+- **Hackathon winner**: Recognized for low cost, portability, and real-world utility.
 
-Air pollution is often measured in a few fixed locations, which makes it hard to understand how conditions change across neighborhoods, classrooms, corridors, streets, and outdoor spaces. AirSentinel addresses this by providing a compact sensing node that can be placed anywhere and report readings in a simple, structured way.
+## Why Rust and why no_std
 
-This repository contains:
-- the firmware for the sensing device,
-- a Python-based receiver for collecting serial data,
-- a CSV logging workflow for historical data,
-- and a beginner-friendly project structure for hardware and software exploration.
+Rust is the core technology of this project because it provides:
+- memory safety without garbage collection,
+- strong compile-time checks,
+- lightweight runtime behavior,
+- and excellent support for embedded hardware.
 
-## Project highlights
+This project uses **bare-metal `no_std` Rust**, which means:
+- no standard library is available,
+- the firmware runs directly on the ESP32-C6 hardware,
+- the code is deterministic and compact,
+- and all hardware access is explicit and controlled.
 
-- Low-cost and portable air quality sensing node
-- Distributed monitoring concept for multiple devices
-- Real-time local display on an embedded screen
-- Serial data collection and CSV storage
-- Flask-based dashboard for simple visualization
-- Built with bare-metal no_std Rust for the firmware
-- MIT licensed and ready for open-source collaboration
+### Embedded no_std Rust advantages
 
-## What the system measures
+- safer handling of hardware registers and buffers,
+- fewer runtime surprises than C/C++,
+- fine-grained control over memory and CPU usage,
+- smaller firmware size, and
+- better long-term maintainability for embedded teams.
 
-The device estimates air quality using a MQ135 gas sensor and converts the analog reading into a practical air quality indicator. The firmware calculates:
-- raw ADC values,
-- sensor voltage,
-- sensor resistance,
-- approximate PPM-equivalent concentration,
-- AQI-style classification,
-- and an alert state for high pollution.
+## What the firmware does
 
-## Hardware stack
+The embedded firmware in `src/bin/main.rs`:
+- reads the MQ135 air quality sensor using the ESP32-C6 ADC,
+- converts voltage readings into sensor resistance,
+- estimates CO2-equivalent concentration in ppm,
+- calculates an AQI-style pollution category,
+- updates a local TFT display,
+- and emits structured serial telemetry for remote collection.
 
-The firmware is designed around the following components:
+## Hardware used
+
 - ESP32-C6 microcontroller
-- MQ135 gas sensor
-- ILI9341 2.8-inch TFT display
-- WS2812-style RGB LED status indicator
-- USB serial connection for data collection
+- MQ135 air quality sensor
+- ILI9341 2.8" TFT display
+- WS2812-style RGB LED indicator
+- USB serial connection for data capture
 
-## Software stack
+## Software used
 
-- Firmware: Rust with bare-metal no_std
-- Build system: Cargo
-- Receiver: Python 3 with Flask and pyserial
-- Data storage: CSV
+- **Firmware**: Rust, `esp-hal`, `mipidsi`, `embedded-graphics`, `esp-println`
+- **Build**: Cargo, custom linker script, bare-metal target config
+- **Receiver**: Python 3, Flask, pyserial
+- **Storage**: CSV logging for historical data
 
 ## Repository structure
 
@@ -56,70 +63,70 @@ The firmware is designed around the following components:
 airsentinel/
 ├── src/
 │   └── bin/
-│       └── main.rs            # Embedded firmware for the sensing node
+│       └── main.rs            # Bare-metal no_std firmware
 ├── receiver.py               # Serial receiver and dashboard backend
 ├── Build.rs                  # Linker stub setup for the embedded target
-├── Cargo.toml                # Rust project manifest
-├── linkall.x                 # Linker script for the target platform
-├── patches/                  # Local build patches if required
-├── airsentinel_data.csv      # Sample data log
-├── README.md                 # Project documentation
+├── Cargo.toml                # Rust project manifest and dependency list
+├── linkall.x                 # Target linker script for ESP32-C6
+├── patches/                  # Local Cargo patch support if required
+├── docs/                     # Project documentation and overview
 ├── LICENSE                   # MIT license
+├── README.md                 # Project documentation
 └── .gitignore                # Repository hygiene rules
 ```
 
 ## How it works
 
-1. The ESP32-C6 reads the MQ135 sensor through its ADC input.
-2. The firmware processes the raw reading into a pollution estimate.
-3. The device displays the result on the TFT screen in real time.
-4. The serial output is captured by the Python receiver.
-5. The receiver saves the data into CSV and exposes it through a local dashboard.
+1. The ESP32-C6 firmware reads raw sensor values from MQ135.
+2. The firmware converts raw ADC data into sensor voltage and resistance.
+3. It estimates pollution level in ppm and maps it to AQI categories.
+4. The TFT displays live pollution status at the node.
+5. The Python receiver logs telemetry and serves a dashboard.
 
 ## Getting started
 
 ### Prerequisites
 
 - Rust toolchain
-- The ESP toolchain for the ESP32-C6 target
+- ESP32-C6 Rust target and toolchain
 - Python 3
-- A serial connection to the device
+- Serial access to the device
 
-### Firmware build and flash
+### Build and flash firmware
 
 ```bash
 cargo build --release
 cargo run --release
 ```
 
-If you are using the ESP flashing workflow configured in the project, the target runner will handle the upload and serial monitor setup.
+This project uses a dedicated ESP32-C6 target runner to flash and monitor the device.
 
-### Receiver dashboard
+### Start the receiver dashboard
 
 ```bash
 python3 receiver.py
 ```
 
-Then open:
+Open the dashboard at:
 
 ```text
 http://localhost:5000
 ```
 
+## Why this architecture
+
+Putting Rust at the center gives this project a strong embedded core and safe hardware control, while `receiver.py` provides a simple bridge to visualization and logging. The result is a system that is both reliable on-device and easy to extend off-device.
+
 ## Configuration notes
 
-The project uses environment-style placeholders in the build configuration to avoid committing sensitive local values. Update the local configuration before flashing or running the receiver if your setup differs.
-
-## Data and privacy
-
-- Keep local network details, Wi-Fi credentials, and device-specific secrets out of version control.
-- Use placeholder values in configuration files.
-- The repository ignores local environment and temporary files.
+- `Cargo.toml` and `.cargo/config.toml` define the firmware dependencies and build environment.
+- Environment values are placeholders to avoid committing secrets.
+- Local builds should never expose Wi-Fi credentials or private network details in version control.
 
 ## License
 
-This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
+Licensed under the MIT License. See [LICENSE](LICENSE) for details.
 
-## Acknowledgement
+## Acknowledgements
 
-This project was created as a practical solution for distributed environmental monitoring and was recognized with 1st place in a hardware hackathon.
+This project was developed for a hardware hackathon and recognized with 1st place for its embedded Rust approach, practical pollution mapping solution, and user-friendly presentation.
